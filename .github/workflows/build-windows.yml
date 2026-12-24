@@ -16,7 +16,7 @@ jobs:
       - name: Apply Noor Agent branding
         run: node scripts/apply-branding.mjs upstream
       - name: Install pnpm
-        run: npm install -g pnpm
+        run: npm install -g pnpm@12.15.0
       - name: Install dependencies
         working-directory: upstream
         run: pnpm install --frozen-lockfile
