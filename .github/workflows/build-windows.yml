@@ -23,11 +23,9 @@ jobs:
       - name: Build desktop app
         working-directory: upstream/apps/desktop
         run: pnpm run build
-      - name: Package Windows app (unpacked + installer attempt)
+      - name: Package Windows app (unpacked)
         working-directory: upstream/apps/desktop
-        shell: bash
-        run: |
-          pnpm run builder --win dir --publish never || pnpm run pack
+        run: pnpm run pack
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
