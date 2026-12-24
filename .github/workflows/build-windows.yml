@@ -1,0 +1,38 @@
+name: Build Noor Agent (Windows)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['brand.json', 'scripts/**', '.github/workflows/build-windows.yml']
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone upstream Hermes Agent (MIT)
+        run: git clone --depth 1 https://github.com/NousResearch/hermes-agent.git upstream
+      - uses: actions/setup-node@v4
+        with: { node-version: '26' }
+      - name: Apply Noor Agent branding
+        run: node scripts/apply-branding.mjs upstream
+      - name: Install pnpm
+        run: npm install -g pnpm
+      - name: Install dependencies
+        working-directory: upstream
+        run: pnpm install --frozen-lockfile
+      - name: Build desktop app
+        working-directory: upstream/apps/desktop
+        run: pnpm run build
+      - name: Package Windows app (unpacked + installer attempt)
+        working-directory: upstream/apps/desktop
+        shell: bash
+        run: |
+          pnpm run builder --win dir --publish never || pnpm run pack
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoorAgent-Windows
+          path: |
+            upstream/apps/desktop/release/**
+            upstream/apps/desktop/dist/**
+          if-no-files-found: warn
